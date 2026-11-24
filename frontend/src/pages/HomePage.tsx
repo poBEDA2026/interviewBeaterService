@@ -25,6 +25,10 @@ export function HomePage() {
         <LogoutButton />
       </div>
 
+      <p className="mb-4">
+        <Link to="/review-sets" className="text-sm text-blue-600 hover:underline">Review sets</Link>
+      </p>
+
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
 
       {questions === null && !error && (

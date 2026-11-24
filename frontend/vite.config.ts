@@ -13,6 +13,8 @@ export default defineConfig({
     proxy: {
       '/auth':    { target: 'http://localhost:8080', changeOrigin: false },
       '/questions': { target: 'http://localhost:8080', changeOrigin: false },
+      '/review-sets': { target: 'http://localhost:8080', changeOrigin: false },
+      '/attempts': { target: 'http://localhost:8080', changeOrigin: false },
     },
   },
   test: {

@@ -1,4 +1,4 @@
--- V5__seed_review_set.sql
+-- V6__seed_review_set.sql
 -- Демо-подборка для прогона фичи review: 1 подборка, 3 вопроса из V2.
 -- question_id 1, 2, 3 — реальные ID, сидированные в V2__initial_filling.sql.
 

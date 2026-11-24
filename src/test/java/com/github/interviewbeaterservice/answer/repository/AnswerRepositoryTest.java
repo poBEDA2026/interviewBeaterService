@@ -12,6 +12,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -125,5 +126,28 @@ class AnswerRepositoryTest {
         List<Answer> result = answerRepository.findAllByQuestionId(empty.getId());
 
         assertThat(result).isNotNull().isEmpty();
+    }
+
+    @Test
+    @DisplayName("findFirstByQuestionIdAndIsCorrectTrue возвращает правильный ответ вопроса")
+    void findFirstByQuestionIdAndIsCorrectTrue_returnsCorrectAnswer() {
+        answerRepository.save(answerFor(q1, "wrong", false));
+        Answer correct = answerRepository.save(answerFor(q1, "right", true));
+        answerRepository.save(answerFor(q2, "other", true));
+
+        Optional<Answer> found = answerRepository.findFirstByQuestionIdAndIsCorrectTrue(q1.getId());
+
+        assertThat(found).isPresent();
+        assertThat(found.get().getId()).isEqualTo(correct.getId());
+    }
+
+    @Test
+    @DisplayName("findFirstByQuestionIdAndIsCorrectTrue пуст, когда правильного ответа нет")
+    void findFirstByQuestionIdAndIsCorrectTrue_empty_whenNoCorrectAnswer() {
+        answerRepository.save(answerFor(q1, "wrong", false));
+
+        Optional<Answer> found = answerRepository.findFirstByQuestionIdAndIsCorrectTrue(q1.getId());
+
+        assertThat(found).isEmpty();
     }
 }

@@ -4,6 +4,7 @@ import com.github.interviewbeaterservice.question.exception.AttachmentNotFoundEx
 import com.github.interviewbeaterservice.question.exception.InvalidAttachmentException;
 import com.github.interviewbeaterservice.question.exception.QuestionNotFoundException;
 import com.github.interviewbeaterservice.review.exception.InvalidReviewAnswerException;
+import com.github.interviewbeaterservice.review.exception.ReviewAttemptAlreadySubmittedException;
 import com.github.interviewbeaterservice.review.exception.ReviewAttemptNotFoundException;
 import com.github.interviewbeaterservice.review.exception.ReviewSetNotFoundException;
 import com.github.interviewbeaterservice.review.exception.ReviewSetValidationException;
@@ -128,6 +129,18 @@ public class ControllerAdvice {
   public ResponseEntity<Map<String, String>> handleReviewAttemptNotFound(
       ReviewAttemptNotFoundException e) {
     return body(HttpStatus.NOT_FOUND, e.getMessage());
+  }
+
+  /**
+   * Обработка изменения уже сабмитнутой попытки ревью
+   *
+   * @param e исключение {@link ReviewAttemptAlreadySubmittedException}
+   * @return тело ответа с ошибкой 409
+   */
+  @ExceptionHandler(ReviewAttemptAlreadySubmittedException.class)
+  public ResponseEntity<Map<String, String>> handleReviewAttemptAlreadySubmitted(
+      ReviewAttemptAlreadySubmittedException e) {
+    return body(HttpStatus.CONFLICT, e.getMessage());
   }
 
   /**

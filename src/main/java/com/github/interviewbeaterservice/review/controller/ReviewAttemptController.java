@@ -13,6 +13,7 @@ import com.github.interviewbeaterservice.review.dto.PreviousAttemptInfo;
 import com.github.interviewbeaterservice.review.dto.SaveAnswerRequest;
 import com.github.interviewbeaterservice.review.dto.StartAttemptResponse;
 import com.github.interviewbeaterservice.review.dto.SubmitResponse;
+import com.github.interviewbeaterservice.review.entity.AttemptStatus;
 import com.github.interviewbeaterservice.review.entity.ReviewAnswer;
 import com.github.interviewbeaterservice.review.entity.ReviewAttempt;
 import com.github.interviewbeaterservice.review.entity.ReviewSetItem;
@@ -143,6 +144,8 @@ public class ReviewAttemptController {
     List<ReviewAnswer> saved = answerRepository.findAllByAttemptId(attempt.getId());
     List<AttemptQuestionResponse> questions = new ArrayList<>();
 
+    boolean submitted = attempt.getStatus() == AttemptStatus.SUBMITTED;
+
     for (ReviewSetItem item : items) {
       Question question = questionRepository.findById(item.getQuestion().getId()).orElseThrow();
       List<Answer> answers = answerRepository2.findAllByQuestionId(question.getId());
@@ -150,13 +153,29 @@ public class ReviewAttemptController {
       List<AnswerOptionResponse> opts = answers.stream()
           .map(an -> new AnswerOptionResponse(an.getId(), an.getText())).toList();
 
-      Long selected = saved.stream()
+      Long correctAnswerId = submitted ? answers.stream().filter(Answer::isCorrect)
+          .map(Answer::getId).findFirst().orElse(null) : null;
+
+      ReviewAnswer ra = saved.stream()
           .filter(r -> r.getQuestion().getId().equals(question.getId()))
-          .map(r -> r.getAnswer().getId())
           .findFirst().orElse(null);
 
+      // Sentinel-строка: сабмит сохраняет пропущенный вопрос с правильным ответом
+      // и isCorrect=false (признак — ответ правильный, а отметка нет).
+      Long selected = null;
+      Boolean isCorrect = null;
+      if (ra != null) {
+        boolean sentinel = submitted && Boolean.FALSE.equals(ra.getIsCorrect())
+            && ra.getAnswer().isCorrect();
+        selected = sentinel ? null : ra.getAnswer().getId();
+        isCorrect = submitted ? !sentinel && Boolean.TRUE.equals(ra.getIsCorrect()) : null;
+      } else if (submitted) {
+        isCorrect = false;
+      }
+
       questions.add(new AttemptQuestionResponse(question.getId(), item.getPosition(),
-          question.getTitle() == null ? "" : question.getTitle(), opts, selected));
+          question.getTitle() == null ? "" : question.getTitle(), opts, selected,
+          isCorrect, correctAnswerId));
     }
 
     return new AttemptStateResponse(attempt.getId(), attempt.getSet().getId(), attempt.getStatus(),

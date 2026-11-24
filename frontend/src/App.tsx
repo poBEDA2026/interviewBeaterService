@@ -5,6 +5,8 @@ import { LoginPage } from '@/pages/LoginPage';
 import { SignupPage } from '@/pages/SignupPage';
 import { HomePage } from '@/pages/HomePage';
 import { QuestionPage } from '@/pages/QuestionPage';
+import { ReviewSetsPage } from '@/pages/ReviewSetsPage';
+import { ReviewAttemptPage } from '@/pages/ReviewAttemptPage';
 
 export function App() {
   return (
@@ -26,6 +28,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <QuestionPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/review-sets"
+            element={
+              <ProtectedRoute>
+                <ReviewSetsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/review-sets/:setId/attempt"
+            element={
+              <ProtectedRoute>
+                <ReviewAttemptPage />
               </ProtectedRoute>
             }
           />
