@@ -138,8 +138,56 @@ services:
     networks:
       - interviewbeater-network
 
+  audit-postgres:
+    image: postgres:17-alpine
+    container_name: interviewbeater-audit-postgres
+    environment:
+      POSTGRES_DB: audit
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_dev_password}
+    ports:
+      - "${AUDIT_POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit -d audit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - interviewbeater-network
+#    volumes:
+#       - audit_postgres_data:/var/lib/postgresql/data
+
+  audit-service:
+    build:
+      context: ..
+      dockerfile: audit-service/Dockerfile
+    container_name: interviewbeater-audit-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://audit-postgres:5432/audit
+      SPRING_DATASOURCE_USERNAME: audit
+      SPRING_DATASOURCE_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_dev_password}
+      AUDIT_INGEST_API_KEY: ${AUDIT_INGEST_API_KEY:-dev-audit-ingest-key-change-me}
+      AUDIT_QUERY_API_KEY: ${AUDIT_QUERY_API_KEY:-dev-audit-query-key-change-me}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:+UseContainerSupport -Xms512m -Xmx1024m}
+    ports:
+      - "${AUDIT_SERVICE_PORT:-8081}:8080"
+    depends_on:
+      audit-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - interviewbeater-network
+
 # volumes:
 #   postgres_data:
+#     driver: local
+#   audit_postgres_data:
 #     driver: local
 volumes:
   minio_data:

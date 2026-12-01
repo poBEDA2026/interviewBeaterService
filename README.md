@@ -65,6 +65,7 @@ make clean          # Удалить всё (контейнеры, volumes, об
 - **Prometheus Metrics**: http://localhost:8080/actuator/prometheus
 - **PostgreSQL**: localhost:5432
 - **Redis**: localhost:6379
+- **Audit Service**: http://localhost:8081 (независимый стек: `make up-audit`)
 
 ### Архитектура Docker
 

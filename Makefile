@@ -1,4 +1,4 @@
-.PHONY: help build up down restart start logs ps clean test build-local
+.PHONY: help build up down restart start logs ps clean test build-local up-audit logs-audit test-audit
 
 # Default target
 help:
@@ -15,6 +15,9 @@ help:
 	@echo "  make clean          - Remove all containers, volumes, and images"
 	@echo "  make test           - Run tests (host maven)"
 	@echo "  make build-local    - Build JAR locally (without Docker)"
+	@echo "  make up-audit       - Start audit stack (audit-postgres + audit-service)"
+	@echo "  make logs-audit     - Show audit-service logs"
+	@echo "  make test-audit     - Run audit-service tests (host maven)"
 
 # Build Docker images (uses cached layers when possible — fast on repeat builds)
 build:
@@ -63,3 +66,15 @@ build-local:
 #Build frontend
 build-front:
 	cd frontend && npm run dev
+
+# Start audit-service stack (independent of the main app)
+up-audit:
+	docker-compose -f ci/docker-compose.yml up -d audit-postgres audit-service
+
+# Show audit-service logs
+logs-audit:
+	docker-compose -f ci/docker-compose.yml logs -f audit-service
+
+# Run audit-service tests on the host (Testcontainers поднимает свой postgres)
+test-audit:
+	mvn -f audit-service/pom.xml test
